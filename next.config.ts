@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
       process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },
 
+  async redirects() {
+    return [{
+      source: '/resume/Ali_Guliyev_Resume_July_2026.pdf',
+      destination: '/resume/Ali_Guliyev_Resume_Dec_2026.pdf',
+      permanent: true,
+    }];
+  },
+
   // Long-cache immutable static assets.
   async headers() {
     return [

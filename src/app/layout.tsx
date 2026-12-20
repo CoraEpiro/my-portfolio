@@ -19,10 +19,10 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.aliguliyev.com"),
   title: {
-    default: "Ali Guliyev - Data Science & Risk Modelling",
+    default: "Ali Guliyev | Data Analytics & Applied Data Science",
     template: "%s | Ali Guliyev",
   },
-  description: "M.Sc. Mathematics in Data Science student at TUM, B.Sc. Data Science graduate with a 1.9 average, and Student Assistant in Secure Cloud Computing at LRZ.",
+  description: "Munich-based data analytics portfolio: SQL, BigQuery and dashboard work at MediaMarktSaturn, a transport demand project, and an M.Sc. in Mathematics in Data Science at TUM.",
   alternates: {
     canonical: "/",
   },
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://www.aliguliyev.com",
-    title: "Ali Guliyev - Data Science & Risk Modelling",
-    description: "M.Sc. Mathematics in Data Science student at TUM, B.Sc. Data Science graduate with a 1.9 average, and Student Assistant in Secure Cloud Computing at LRZ.",
+    title: "Ali Guliyev | Data Analytics & Applied Data Science",
+    description: "Munich-based data analytics portfolio: SQL, BigQuery and dashboard work at MediaMarktSaturn, a transport demand project, and an M.Sc. in Mathematics in Data Science at TUM.",
     siteName: "Ali Guliyev Portfolio",
     images: [
       {
@@ -77,8 +77,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ali Guliyev - Data Science & Risk Modelling",
-    description: "M.Sc. Mathematics in Data Science student at TUM, B.Sc. Data Science graduate with a 1.9 average, and Student Assistant in Secure Cloud Computing at LRZ.",
+    title: "Ali Guliyev | Data Analytics & Applied Data Science",
+    description: "Munich-based data analytics portfolio: SQL, BigQuery and dashboard work at MediaMarktSaturn, a transport demand project, and an M.Sc. in Mathematics in Data Science at TUM.",
     images: ["/assets/og-banner.jpg"],
   },
   category: "Technology",

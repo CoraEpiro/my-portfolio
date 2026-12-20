@@ -1,12 +1,11 @@
 "use client";
 
+import { cvHref, cvFileName } from "@/lib/cv";
 import { trackCVDownload } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 
 export default function CvActions() {
   const de = useLanguage() === "de";
-  const cvHref = "/resume/Ali_Guliyev_Resume_July_2026.pdf";
-  const fileName = "Ali_Guliyev_Resume_July_2026.pdf";
 
   const handleDownload = () => {
     trackCVDownload();
@@ -16,7 +15,7 @@ export default function CvActions() {
     <div className="flex flex-col sm:flex-row gap-3">
       <a
         href={cvHref}
-        download={fileName}
+        download={cvFileName}
         onClick={handleDownload}
         className="inline-flex items-center justify-center rounded-full bg-blue-500 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 transition-transform duration-300 hover:-translate-y-0.5 hover:bg-blue-400"
       >

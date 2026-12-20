@@ -4,15 +4,6 @@ import { useLanguage } from "@/lib/i18n";
 
 const experiences = [
   {
-    title: "Student Assistant, Secure Cloud Computing",
-    company: { name: "Leibniz Supercomputing Centre (LRZ)", url: "https://www.lrz.de/" },
-    date: "11/2026 – Present",
-    location: "Munich, Germany · 15 hours/week",
-    bullets: [
-      "Starting 16 November 2026. Role details to be added as work begins."
-    ]
-  },
-  {
     title: "Marketing Analytics & Insights Working Student",
     company: { name: "MediaMarktSaturn", url: "https://www.mediamarktsaturn.com" },
     date: "02/2026 – 07/2026",
@@ -21,6 +12,15 @@ const experiences = [
       "Built and maintained Looker Studio dashboards on BigQuery marketing data used by the insights team.",
       "Wrote SQL to join campaign, product and traffic tables into reusable reporting datasets.",
       "Translated recurring analyst questions into standing reports instead of one-off pulls."
+    ]
+  },
+  {
+    title: "Student Assistant, Secure Cloud Computing",
+    company: { name: "Leibniz Supercomputing Centre (LRZ)", url: "https://www.lrz.de/" },
+    date: "11/2026 – Present",
+    location: "Munich, Germany · 15 hours/week",
+    bullets: [
+      "Support infrastructure monitoring and automated reporting for Linux containers and virtual machines in the DigiMed project."
     ]
   },
   {
@@ -63,7 +63,7 @@ export default function ExperienceTimeline() {
           <div className="text-gray-400 text-sm mb-1">{exp.date} • {de ? exp.location.replace("Germany", "Deutschland").replace("Munich", "München").replace("hours/week", "Std./Woche") : exp.location}</div>
           <ul className="text-gray-200 text-sm list-disc list-inside mt-2">
             {exp.bullets.map((b, i) => <li key={i}>{de ? ({
-              "Starting 16 November 2026. Role details to be added as work begins.": "Offizieller Beginn am 16. November 2026. Weitere Aufgaben folgen, sobald ich angefangen habe.",
+              "Support infrastructure monitoring and automated reporting for Linux containers and virtual machines in the DigiMed project.": "Unterstütze die Infrastrukturüberwachung und automatisierte Berichterstattung für Linux-Container und virtuelle Maschinen im Projekt DigiMed.",
               "Built and maintained Looker Studio dashboards on BigQuery marketing data used by the insights team.": "Erstellte und pflegte Looker-Studio-Dashboards mit BigQuery-Marketingdaten für das Insights-Team.",
               "Wrote SQL to join campaign, product and traffic tables into reusable reporting datasets.": "Verknüpfte Kampagnen-, Produkt- und Traffic-Tabellen mit SQL zu wiederverwendbaren Reporting-Datensätzen.",
               "Translated recurring analyst questions into standing reports instead of one-off pulls.": "Überführte wiederkehrende Analysefragen in regelmäßige Berichte statt einmaliger Datenabfragen.",

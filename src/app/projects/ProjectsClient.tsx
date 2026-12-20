@@ -25,19 +25,6 @@ type Project = {
 // Sample projects data
 const projects: Project[] = [
   {
-    id: 2,
-    title: 'Rain in Australia',
-    description: 'Binary weather prediction on ten years of Australian meteorological observations: predicting next-day rainfall from atmospheric variables. Feature engineering on missing and skewed station data, class imbalance handling, and model comparison judged on precision/recall rather than raw accuracy.',
-    image: '/projects/rain-in-australia/rain-in-australia-cover.jpg',
-    technologies: ['Python', 'Jupyter', 'Scikit-Learn', 'Pandas'],
-    tags: ['Weather Data', 'Predictive Modelling', 'Python', 'ML'],
-    liveUrl: '#',
-    githubUrl: 'https://github.com/CoraEpiro/rain-in-australia-binder',
-    collaborators: [
-      { name: 'Denis Hoti', linkedInUrl: 'https://www.linkedin.com/in/denishoti/', websiteUrl: 'https://denishoti.dev' }
-    ],
-  },
-  {
     id: 4,
     title: 'VGI-Flexi: Rural Transport Analytics',
     description: 'Second place, VGI Challenge (€3,000). A logistic-regression model predicting passenger no-shows for on-demand rural transport, wrapped in an analytics platform the operator could actually use to reallocate capacity.',
@@ -49,6 +36,19 @@ const projects: Project[] = [
       { name: 'Denis Hoti', linkedInUrl: 'https://www.linkedin.com/in/denishoti/', websiteUrl: 'https://denishoti.dev' },
       { name: 'Veronika Rybak', linkedInUrl: 'https://www.linkedin.com/in/veronika-rybak-55379a337/' },
       { name: 'Ruslan Tsibirov', linkedInUrl: 'https://www.linkedin.com/in/ruslantsibirov/' }
+    ],
+  },
+  {
+    id: 2,
+    title: 'Rain in Australia',
+    description: 'Binary weather prediction on ten years of Australian meteorological observations: predicting next-day rainfall from atmospheric variables. Feature engineering on missing and skewed station data, class imbalance handling, and model comparison judged on precision/recall rather than raw accuracy.',
+    image: '/projects/rain-in-australia/rain-in-australia-cover.jpg',
+    technologies: ['Python', 'Jupyter', 'Scikit-Learn', 'Pandas'],
+    tags: ['Weather Data', 'Predictive Modelling', 'Python', 'ML'],
+    liveUrl: '#',
+    githubUrl: 'https://github.com/CoraEpiro/rain-in-australia-binder',
+    collaborators: [
+      { name: 'Denis Hoti', linkedInUrl: 'https://www.linkedin.com/in/denishoti/', websiteUrl: 'https://denishoti.dev' }
     ],
   },
   {
@@ -248,6 +248,7 @@ export default function ProjectsClient() {
           {projects.map((project, idx) => (
             <div
               key={project.id}
+              id={project.id === 4 ? 'vgi-flexi' : undefined}
               className={`bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transform transition-all duration-700 ease-out hover:scale-105 hover:shadow-2xl cursor-pointer group ${
                 visibleProjects.has(idx) 
                   ? 'opacity-100 translate-y-0 rotate-0' 

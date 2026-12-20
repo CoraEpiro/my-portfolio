@@ -30,63 +30,6 @@ export default function HomeClient() {
 
   return (
     <>
-      {/* Structured Data for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            "name": "Ali Guliyev",
-            "jobTitle": "Data Science & Risk Modelling",
-            "description": "M.Sc. Mathematics in Data Science student at TUM, with a B.Sc. in Data Science (1.9 average) and a B.Sc. in Mathematics. Student Assistant in Secure Cloud Computing at LRZ.",
-            "url": "https://www.aliguliyev.com",
-            "image": "https://www.aliguliyev.com/assets/profile.jpg",
-            "sameAs": [
-              "https://www.linkedin.com/in/ali-guliyev-389837238/",
-              "https://github.com/CoraEpiro",
-              "https://www.youtube.com/channel/UCFSPcgnkuyQnIKObIMhiqqA"
-            ],
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Munich",
-              "addressCountry": "Germany"
-            },
-            "alumniOf": [
-              {
-                "@type": "CollegeOrUniversity",
-                "name": "Catholic University of Eichstätt-Ingolstadt",
-                "address": {
-                  "@type": "PostalAddress",
-                  "addressLocality": "Ingolstadt",
-                  "addressCountry": "Germany"
-                }
-              },
-              {
-                "@type": "CollegeOrUniversity",
-                "name": "Baku State University",
-                "address": {
-                  "@type": "PostalAddress",
-                  "addressLocality": "Baku",
-                  "addressCountry": "Azerbaijan"
-                }
-              }
-            ],
-            "knowsAbout": [
-              "Data Science",
-              "Mathematics",
-              "Probability Theory",
-              "Statistical Modelling",
-              "Machine Learning",
-              "Python Programming",
-              "SQL",
-              "Risk Analytics",
-              "Catastrophe Modelling"
-            ],
-            "email": "aguliyev45@gmail.com"
-          })
-        }}
-      />
       <main className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900">
       {/* Hero Section */}
       <section className="container flex flex-col items-center justify-center text-center pt-16 pb-10 animate-fade-in">
@@ -106,11 +49,11 @@ export default function HomeClient() {
         </h1>
         <p className="text-2xl text-blue-400 font-semibold mb-1 animate-slide-up"
            style={{ animationDelay: '0.4s', animationFillMode: 'both' }}>
-          {de ? "Data Science & Risikomodellierung" : <>Data Science &amp; Risk Modelling</>}
+          {de ? "Datenanalyse & angewandte Data Science" : "Data Analytics & Applied Data Science"}
         </p>
         <p className="text-base text-gray-300 mb-4 animate-slide-up"
            style={{ animationDelay: '0.6s', animationFillMode: 'both' }}>
-          {de ? "Mathematik + Data Science • Python • Probabilistische Modellierung" : "Mathematics + Data Science • Python • Probabilistic modelling"}
+          {de ? "SQL • Python • Business Intelligence" : "SQL • Python • Business Intelligence"}
         </p>
         <p className="text-base text-gray-400 mb-2 animate-slide-up" 
            style={{ animationDelay: '0.8s', animationFillMode: 'both' }}>
@@ -122,12 +65,21 @@ export default function HomeClient() {
       <section className="container text-center scroll-fade-in">
         <h2 className="text-2xl font-bold mb-3">{de ? "Über mich" : "About Me"}</h2>
         <p className="text-lg text-gray-300 max-w-2xl mx-auto mb-4">
-          {de ? "Ich habe meinen B.Sc. in Data Science an der Katholischen Universität Eichstätt-Ingolstadt mit der Abschlussnote 1,9 abgeschlossen. Zuvor erwarb ich einen B.Sc. in Mathematik an der Staatlichen Universität Baku. Derzeit studiere ich Mathematik in Data Science im Master an der Technischen Universität München. Mein mathematischer Hintergrund umfasst reelle Analysis, Wahrscheinlichkeitstheorie und Maßtheorie sowie praktische Erfahrung mit Python und SQL, in der Lehre der Linearen Algebra und bei Hackathon-Projekten." : "I have completed my B.Sc. in Data Science at the Catholic University of Eichstätt-Ingolstadt with a 1.9 average, building on my B.Sc. in Mathematics from Baku State University. I am now pursuing an M.Sc. in Mathematics in Data Science at the Technical University of Munich. My mathematical background includes real analysis, probability and measure theory, alongside practical work in Python and SQL, teaching linear algebra, and building models in hackathons."}
+          {de ? "Ich studiere Mathematics in Data Science im Master an der TUM. Bei MediaMarktSaturn habe ich mit SQL und BigQuery Analysedaten aufbereitet und Dashboards für das Marketing entwickelt. Bei Flix arbeite ich im IT-Infrastruktur-Support und am LRZ unterstütze ich die Infrastrukturüberwachung." : "I’m a Mathematics in Data Science master’s student at TUM. At MediaMarktSaturn I used SQL and BigQuery to prepare marketing data and built dashboards for the insights team. I also work in IT infrastructure at Flix and support infrastructure monitoring at LRZ."}
         </p>
         <p className="text-lg text-gray-300 max-w-2xl mx-auto mb-4">
-          {de ? "Ich möchte Naturkatastrophen- und Klimarisiken modellieren und Wahrscheinlichkeitstheorie direkt auf reale Risiken anwenden." : "I want to work in catastrophe and climate risk modelling, applying probability theory directly to real-world risks."}
+          {de ? "Mich interessiert, wie Daten Entscheidungen zu Nachfrage, Betrieb und Risiken verbessern. Im Teamprojekt VGI-Flexi haben wir mit Buchungsdaten vorhergesagt, welche Fahrgäste voraussichtlich nicht erscheinen." : "I’m interested in using data to improve decisions about demand, operations and risk. In our VGI-Flexi team project, we used booking data to predict passenger no-shows."}
         </p>
-        <a href="/contact" className="button mt-2 hover-lift">{de ? "Kontakt" : "Contact Me"}</a>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/projects#vgi-flexi" className="button mt-2 hover-lift">{de ? "Verkehrsprojekt ansehen" : "View transport analytics project"}</Link>
+          <Link href="/cv" className="button mt-2 hover-lift">{de ? "Lebenslauf ansehen" : "View résumé"}</Link>
+        </div>
+      </section>
+      <hr className="divider" />
+      {/* Experience Section */}
+      <section className="container scroll-fade-in">
+        <h2 className="text-2xl font-bold text-center mb-8">{de ? "Berufserfahrung" : "Experience"}</h2>
+        <ExperienceTimeline />
       </section>
       <hr className="divider" />
       {/* Skills Section */}
@@ -156,7 +108,7 @@ export default function HomeClient() {
               skills: [
                 de ? "Agile, JIRA, Confluence" : "Agile, JIRA, Confluence",
                 de ? "Aserbaidschanisch, Türkisch (Muttersprache), Englisch (sehr gut)" : "Azerbaijani, Turkish (native), English (proficient)",
-                de ? "Deutsch B1, Ziel: B2 bis Ende 2026" : "German B1, aiming for B2 by the end of 2026"
+                de ? "Deutsch B1" : "German B1"
               ]
             }
           ].map((skillGroup, idx) => (
@@ -193,7 +145,7 @@ export default function HomeClient() {
               { title: "European Healthcare Hackathon", subtitle: de ? "Teilnehmer" : "Participant", desc: de ? "Mit internationalen Teams in Prag angetreten" : "Competed among international teams in Prague", date: "Mar 2025" },
               { title: "Berlin Blockchain Hackathons", subtitle: de ? "Zwei 24-Stunden-Web3-Sprints" : "Two 24-hour Web3 sprints", desc: de ? "Prototypen bei zwei 24-Stunden-Blockchain-Hackathons entwickelt" : "Built prototypes in two 24-hour blockchain hackathons", date: "Jun 2025" },
               { title: "Data4Good Berlin", subtitle: de ? "1. Platz, 500 €" : "1st place, €500", desc: de ? "Titel verteidigt und zum zweiten Mal in Folge gewonnen" : "Defended the title and won first place for the second year running", date: "Jan 2026" },
-              { title: "Hackathon@PMRExpo 2026", subtitle: de ? "Teilnahme geplant" : "Upcoming participation", desc: de ? "Dreitägiger Hackathon zu sicherer Kommunikation und kritischer Infrastruktur, gemeinsam mit Freunden" : "Three-day hackathon on secure communications and critical infrastructure, joining friends", date: de ? "Nov. 2026" : "Nov 2026" },
+              { title: "Hackathon@PMRExpo 2026", subtitle: de ? "2. Platz" : "2nd place", desc: de ? "RescueCodec: Prototyp für Notfallnachrichten über Mesh-Netzwerke" : "RescueCodec: a prototype for sending emergency messages over mesh networks", date: de ? "Nov. 2026" : "Nov 2026" },
             ].map((event, idx) => {
               const flexDir = idx % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse";
               return (
@@ -213,6 +165,11 @@ export default function HomeClient() {
                       <h3 className="text-lg font-bold text-white mb-1">{event.title}</h3>
                       <div className="text-blue-300 text-sm mb-1 font-semibold">{event.subtitle}</div>
                       <div className="text-gray-400 text-sm">{event.desc}</div>
+                      {event.title === "Hackathon@PMRExpo 2026" && (
+                        <Link href="/projects/rescuecodec" className="mt-2 inline-block text-sm text-blue-300 hover:underline">
+                          {de ? "RescueCodec ansehen" : "View RescueCodec"}
+                        </Link>
+                      )}
                     </div>
                   </div>
                   {/* Date - desktop */}
@@ -228,12 +185,6 @@ export default function HomeClient() {
         </div>
       </section>
       <hr className="divider" />
-      {/* Experience Section */}
-      <section className="container scroll-fade-in">
-        <h2 className="text-2xl font-bold text-center mb-8">{de ? "Berufserfahrung" : "Experience"}</h2>
-        <ExperienceTimeline />
-      </section>
-      <hr className="divider" />
       {/* Education Section */}
       <section className="container py-12 scroll-fade-in">
         <h2 className="text-2xl font-bold text-center mb-8">{de ? "Ausbildung" : "Education"}</h2>
@@ -245,7 +196,7 @@ export default function HomeClient() {
               institution: "Technical University of Munich",
               institutionUrl: "https://www.tum.de/en/",
               location: "Munich, Germany",
-              dates: de ? "2026 – heute" : "2026 – Present",
+              dates: de ? "Okt. 2026 – heute" : "Oct 2026 – Present",
               details: [
                 de ? "Masterstudium mit Schwerpunkt Mathematik und Data Science" : "Master's programme combining advanced mathematics with data science",
                 de ? "Technische Universität München, München" : "Technical University of Munich, Munich"
@@ -266,17 +217,14 @@ export default function HomeClient() {
               ]
             },
             {
-              title: "B.Sc. Mathematics",
+              title: de ? "Mathematikstudium (ohne Abschluss)" : "Mathematics studies (no degree awarded)",
               logo: "/assets/bsu_logo.png",
               institution: "Baku State University",
               institutionUrl: "https://bsu.edu.az/en/",
               location: "Baku, Azerbaijan",
-              dates: "09/2021 – 06/2023",
+              dates: "2021–2023",
               details: [
-                de ? "Abschlussnote 83 von 100 (oberstes Fünftel)" : "Final grade 83 / 100 (top quintile)",
                 de ? "Vertiefte Kurse: Reelle Analysis, Abstrakte Algebra, Differentialgleichungen" : "Advanced coursework: Real Analysis, Abstract Algebra, Differential Equations",
-                de ? "Ein vollständiges Mathematikstudium vor dem Data-Science-Studium" : "Completed a full mathematics degree before studying data science",
-                de ? "Wechsel nach Deutschland für einen stärker forschungsorientierten Data-Science-Schwerpunkt" : "Transferred to Germany for a more research-oriented data-science track"
               ]
             },
             {

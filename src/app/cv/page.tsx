@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
+import { cvHref, cvFileName } from '@/lib/cv';
 import CvActions from './CvActions';
 import CvPageClientText from './CvPageClientText';
 
 export const metadata: Metadata = {
   title: 'CV',
-  description: 'CV of Ali Guliyev: M.Sc. Mathematics in Data Science student at TUM, B.Sc. Data Science graduate (1.9 average), and Student Assistant in Secure Cloud Computing at LRZ.',
+  description: 'CV of Ali Guliyev: M.Sc. Mathematics in Data Science student at TUM, with professional experience in SQL, BigQuery and marketing analytics at MediaMarktSaturn.',
   alternates: {
     canonical: '/cv',
   },
 };
 
 export default function CvPage() {
-  const cvHref = '/resume/Ali_Guliyev_Resume_July_2026.pdf';
-
   return (
     <main className="min-h-screen bg-[#070b14] text-white">
       <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
@@ -33,11 +32,17 @@ export default function CvPage() {
         </div>
       </section>
 
+      <section className="container mx-auto px-4 pt-10">
+        <div className="mx-auto max-w-5xl space-y-3 rounded-2xl border border-white/10 bg-white/5 p-6 text-slate-200">
+          <h2 className="text-xl font-semibold text-white"><CvPageClientText summaryTitle /></h2>
+          <p><CvPageClientText summary /></p>
+        </div>
+      </section>
       <section className="container mx-auto px-4 py-10">
         <div className="mx-auto max-w-5xl rounded-3xl border border-white/10 bg-white/5 p-3 shadow-2xl shadow-black/20 backdrop-blur">
           <div className="flex items-center justify-between px-4 py-3 text-sm text-slate-300">
             <span><CvPageClientText previewLabel /></span>
-            <span>{cvHref.split('/').pop()}</span>
+            <span>{cvFileName}</span>
           </div>
           <div className="overflow-hidden rounded-2xl bg-black">
             <iframe
