@@ -75,6 +75,13 @@ export default function ExperienceTimeline() {
               "Worked in English throughout, turning vague problem reports from non-technical colleagues into actionable tickets.": "Arbeitete durchgehend auf Englisch und machte aus vagen Problembeschreibungen nichttechnischer Kolleginnen und Kollegen konkrete Tickets."
             } as Record<string, string>)[b] || b : b}</li>)}
           </ul>
+          {exp.company.name === "MediaMarktSaturn" && (
+            <p className="mt-3 border-t border-white/10 pt-3 text-sm text-gray-300">
+              <a href="/contact" className="text-blue-300 hover:underline">
+                {de ? "Arbeitszeugnis auf Anfrage erhältlich" : "Employment reference available upon request"}
+              </a>
+            </p>
+          )}
         </div>
       ))}
     </div>
