@@ -30,17 +30,32 @@ export default function ContactClient() {
     e.preventDefault();
     if (status === 'sending') return;
     setStatus('sending');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          // Web3Forms access keys are public form identifiers, not SMTP credentials.
+          access_key: 'e303b40b-36b2-48f7-abd0-5f6116dfd560',
+          from_name: 'Ali Guliyev Portfolio',
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: '[Portfolio] ' + formData.subject.trim(),
+          message: formData.message.trim(),
+          botcheck: Boolean(new FormData(e.currentTarget as HTMLFormElement).get('botcheck')),
+        }),
+        signal: controller.signal,
       });
-      if (!res.ok) throw new Error('Request failed');
+      const result = await res.json();
+      if (!res.ok || result.success !== true) throw new Error('Submission not confirmed');
       setStatus('success');
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch {
       setStatus('error');
+    } finally {
+      clearTimeout(timeout);
     }
   };
 
@@ -132,6 +147,7 @@ export default function ContactClient() {
                 visibleElements.has('form') ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
               }`}>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
                   {[
                     { id: 'name', label: de ? 'Name' : 'Name', type: 'text', placeholder: de ? 'Ihr Name' : 'Your name' },
                     { id: 'email', label: 'Email', type: 'email', placeholder: de ? 'ihre.email@beispiel.de' : 'your.email@example.com' },
@@ -150,6 +166,8 @@ export default function ContactClient() {
                       <input
                         type={field.type}
                         id={field.id}
+                        name={field.id}
+                        maxLength={field.id === 'subject' ? 200 : 254}
                         value={formData[field.id as keyof typeof formData]}
                         onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                         className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-300"
@@ -167,6 +185,8 @@ export default function ContactClient() {
                     </label>
                     <textarea
                       id="message"
+                      name="message"
+                      maxLength={10000}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       rows={4}
