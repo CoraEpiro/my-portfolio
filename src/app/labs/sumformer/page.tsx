@@ -308,6 +308,10 @@ export default function SumformerLab() {
         <p className="mb-4 text-xs font-semibold uppercase tracking-[.24em] text-cyan-300">{t("RESEARCH LAB / BACHELOR’S THESIS","FORSCHUNGSLABOR / BACHELORARBEIT")}</p>
         <h1 className="text-4xl font-bold leading-tight sm:text-6xl">Sumformer vs.<br/><span className="bg-gradient-to-r from-cyan-300 to-violet-300 bg-clip-text text-transparent">Transformer</span></h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">{t("What happens when every token can see every other token, versus sharing just one pooled representation? Explore Ali’s approximation and efficiency experiments with real measurements from the public research notebook.","Was passiert, wenn jedes Token alle anderen Tokens sehen kann, statt nur eine gemeinsame Repräsentation zu nutzen? Entdecken Sie Alis Experimente zur Approximation und Effizienz anhand realer Messdaten aus dem öffentlichen Forschungsnotebook.")}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a href="/research/sumformer-bachelor-thesis.pdf" target="_blank" rel="noopener" className="rounded-lg bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">{t("Read the bachelor’s thesis (PDF)","Bachelorarbeit lesen (PDF)")} ↗</a>
+          <span className="text-sm text-slate-400">{t("September 2026 · 24 pages · public reading copy","September 2026 · 24 Seiten · öffentliche Lesefassung")}</span>
+        </div>
       </div>
       <div className={panel}>
         <p className="text-sm font-bold text-cyan-300">{t("THE EXPERIMENT","DAS EXPERIMENT")}</p>
