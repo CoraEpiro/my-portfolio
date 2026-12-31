@@ -71,8 +71,57 @@ export default function HomeClient() {
           {de ? "Mich interessiert, wie Daten Entscheidungen zu Nachfrage, Betrieb und Risiken verbessern. Im Teamprojekt VGI-Flexi haben wir mit Buchungsdaten vorhergesagt, welche Fahrgäste voraussichtlich nicht erscheinen." : "I’m interested in using data to improve decisions about demand, operations and risk. In our VGI-Flexi team project, we used booking data to predict passenger no-shows."}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
+          <Link href="#labs" className="button mt-2 hover-lift">{de ? "Interaktive Demos" : "Try interactive demos"}</Link>
           <Link href="/projects#vgi-flexi" className="button mt-2 hover-lift">{de ? "Verkehrsprojekt ansehen" : "View transport analytics project"}</Link>
           <Link href="/cv" className="button mt-2 hover-lift">{de ? "Lebenslauf ansehen" : "View résumé"}</Link>
+        </div>
+      </section>
+      <hr className="divider" />
+      {/* Interactive Labs */}
+      <section id="labs" className="container py-10 scroll-fade-in">
+        <div className="mb-8 max-w-3xl mx-auto text-center">
+          <p className="text-sm font-semibold tracking-widest uppercase text-blue-300 mb-2">{de ? "Ausprobieren statt nur lesen" : "Explore the work"}</p>
+          <h2 className="text-3xl font-bold mb-3">{de ? "Interaktive Projekte" : "Interactive projects"}</h2>
+          <p className="text-gray-300">{de ? "Drei eigenständige Anwendungen, die meine Interessen in Datenanalyse, mathematischer Forschung und Softwareentwicklung verbinden." : "Three standalone applications connecting my interests in data analytics, mathematical research and software engineering."}</p>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            {
+              title: "Retail Analytics Lab",
+              category: de ? "DATENANALYSE" : "DATA ANALYTICS",
+              icon: "01",
+              desc: de ? "Untersuche Kundenreisen, Konversionen und Kaufentscheidungen mit vollständig synthetischen Daten." : "Explore customer journeys, conversion patterns and purchasing decisions using entirely synthetic data.",
+              tags: ["BI", "Analytics", "Data modelling"],
+              href: "/labs/retail"
+            },
+            {
+              title: "Sumformer vs Transformer",
+              category: de ? "MATHEMATISCHE FORSCHUNG" : "MATHEMATICAL RESEARCH",
+              icon: "02",
+              desc: de ? "Erkunde Experimente aus meinem öffentlichen Forschungsprojekt und vergleiche Approximationsgenauigkeit und Rechenzeit." : "Explore experiments from my public research project and compare approximation accuracy and computational performance.",
+              tags: ["Deep learning", "PyTorch", "Mathematics"],
+              href: "/labs/sumformer"
+            },
+            {
+              title: "Subtitle Studio",
+              category: de ? "SOFTWAREENTWICKLUNG" : "SOFTWARE ENGINEERING",
+              icon: "03",
+              desc: de ? "Bearbeite und synchronisiere Untertitel für eigene Medien direkt im Browser." : "Create, edit and synchronize subtitles for your own media directly in the browser.",
+              tags: ["Media", "Web app", "Privacy"],
+              href: "/labs/lyrics"
+            },
+          ].map((lab) => (
+            <Link key={lab.href} href={lab.href} className="group flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 hover:border-blue-400/50 hover:bg-blue-500/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-xs font-semibold tracking-wider text-blue-300">{lab.category}</span>
+                <span className="text-2xl font-mono text-gray-500">{lab.icon}</span>
+              </div>
+              <h3 className="text-xl font-bold mb-2">{lab.title}</h3>
+              <p className="text-sm text-gray-300 leading-relaxed mb-5">{lab.desc}</p>
+              <div className="flex flex-wrap gap-2 mb-6 mt-auto">{lab.tags.map((tag) => <span key={tag} className="rounded-full bg-gray-900/80 border border-white/10 px-2.5 py-1 text-xs text-gray-300">{tag}</span>)}</div>
+              <span className="text-sm font-semibold text-blue-300 group-hover:text-white">{de ? "Demo öffnen" : "Open demo"} <span aria-hidden="true">→</span></span>
+            </Link>
+          ))}
         </div>
       </section>
       <hr className="divider" />
