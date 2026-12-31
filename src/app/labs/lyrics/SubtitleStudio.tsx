@@ -16,6 +16,8 @@ const SAMPLE: Cue[] = [
 const panel = 'rounded-2xl border border-white/10 bg-white/[0.035] p-5 md:p-6';
 const secondary = 'rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-40';
 const primary = 'rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-40';
+const MAX_TRANSCRIPT_SECONDS = 180;
+const MAX_TRANSCRIPT_BYTES = 100 * 1024 * 1024;
 const field = 'min-w-0 w-full rounded-lg border border-white/15 bg-black/25 px-3 py-2 text-sm text-white focus:border-cyan-300 focus:outline-none';
 
 function timestamp(seconds: number, separator: '.' | ',') {
@@ -60,6 +62,13 @@ export default function SubtitleStudio() {
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [zoom, setZoom] = useState(1);
+  const [language, setLanguage] = useState('english');
+  const [recognizing, setRecognizing] = useState(false);
+  const [recognitionProgress, setRecognitionProgress] = useState('');
+  const [recognitionError, setRecognitionError] = useState('');
+  const localFile = useRef<File | null>(null);
+  const workerRef = useRef<Worker | null>(null);
+  const recognitionRun = useRef(0);
   const nextId = useRef(5);
   const media = useRef<HTMLMediaElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,7 +81,7 @@ export default function SubtitleStudio() {
   const overlaps = ordered.some((c, i) => i > 0 && ordered.slice(0, i).some(prev => prev.end > c.start));
   const activeCues = ordered.filter(c => c.start <= time && time < c.end && c.text.trim());
 
-  useEffect(() => () => { if (sourceRef.current) URL.revokeObjectURL(sourceRef.current); }, []);
+  useEffect(() => () => { if (sourceRef.current) URL.revokeObjectURL(sourceRef.current); workerRef.current?.terminate(); recognitionRun.current++; }, []);
   useEffect(() => {
     if (source || !playing) return;
     let id = 0;
@@ -115,7 +124,17 @@ export default function SubtitleStudio() {
       } else setPlaying(true);
     }
   }
+  function cancelRecognition(showStatus = true) {
+    recognitionRun.current++;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    setRecognizing(false);
+    setRecognitionProgress(showStatus ? 'Recognition canceled.' : '');
+    setRecognitionError('');
+  }
   function loadSample() {
+    cancelRecognition(false);
+    localFile.current = null;
     media.current?.pause();
     if (sourceRef.current) URL.revokeObjectURL(sourceRef.current);
     sourceRef.current = null;
@@ -138,6 +157,8 @@ export default function SubtitleStudio() {
     const video = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name);
     const audio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac|aiff)$/i.test(file.name);
     if (!video && !audio) { setError('Select an audio or video file.'); return; }
+    cancelRecognition(false);
+    localFile.current = file;
     media.current?.pause();
     if (sourceRef.current) URL.revokeObjectURL(sourceRef.current);
     const url = URL.createObjectURL(file);
@@ -157,6 +178,78 @@ export default function SubtitleStudio() {
     const length = media.current?.duration ?? 0;
     if (Number.isFinite(length) && length > 0) setDuration(length);
     else setError('Unable to determine media duration. Try a different format.');
+  }
+  async function recognizeSpeech() {
+    const file = localFile.current;
+    if (!file || !validDuration || recognizing) return;
+    if (duration > MAX_TRANSCRIPT_SECONDS || file.size > MAX_TRANSCRIPT_BYTES) {
+      setRecognitionError('Automatic mode supports files up to 3 minutes and 100 MB. Manual editing is still available.');
+      return;
+    }
+    if (cues.length && !window.confirm('Replace all current cues with automatic draft captions?')) return;
+    media.current?.pause();
+    setRecognizing(true);
+    setRecognitionError('');
+    setRecognitionProgress('Decoding local audio…');
+    const run = ++recognitionRun.current;
+    try {
+      if (!window.AudioContext) throw new Error('Audio decoding is not supported in this browser.');
+      const audio = new AudioContext();
+      let decoded: AudioBuffer;
+      try { decoded = await audio.decodeAudioData(await file.arrayBuffer()); }
+      finally { await audio.close(); }
+      if (run !== recognitionRun.current) return;
+      const sampleCount = Math.max(1, Math.ceil(decoded.duration * 16000));
+      const resampler = new OfflineAudioContext(1, sampleCount, 16000);
+      const bufferSource = resampler.createBufferSource();
+      bufferSource.buffer = decoded;
+      bufferSource.connect(resampler.destination);
+      bufferSource.start();
+      const resampled = await resampler.startRendering();
+      if (run !== recognitionRun.current) return;
+      const samples = new Float32Array(resampled.getChannelData(0));
+      if (!samples.some(sample => Math.abs(sample) > 0.0001)) throw new Error('No audible signal was found in the selected file.');
+      setRecognitionProgress('Loading the local Whisper model…');
+      workerRef.current?.terminate();
+      const worker = new Worker(new URL('./transcriber.worker.ts', import.meta.url), { type: 'module' });
+      workerRef.current = worker;
+      const fail = (message: string) => {
+        if (run !== recognitionRun.current) return;
+        setRecognizing(false);
+        setRecognitionProgress('');
+        setRecognitionError(`${message} Manual caption editing is still available.`);
+        worker.terminate();
+        workerRef.current = null;
+      };
+      worker.onerror = () => fail('The local recognition worker could not start.');
+      worker.onmessage = (event: MessageEvent<{type: string; message?: string; chunks?: { timestamp: [number, number | null]; text: string }[]}>) => {
+        if (run !== recognitionRun.current) return;
+        if (event.data.type === 'progress') setRecognitionProgress(event.data.message ?? 'Processing…');
+        if (event.data.type === 'error') fail(event.data.message ?? 'Recognition failed.');
+        if (event.data.type === 'result') {
+          const generated = (event.data.chunks ?? []).map(chunk => ({
+            id: nextId.current++,
+            start: Math.max(0, Math.round(chunk.timestamp[0] * 1000) / 1000),
+            end: Math.min(duration, Math.round((chunk.timestamp[1] ?? Math.min(duration, chunk.timestamp[0] + 3)) * 1000) / 1000),
+            text: chunk.text.trim(),
+          })).filter(c => c.text && Number.isFinite(c.start) && Number.isFinite(c.end) && c.end > c.start);
+          if (!generated.length) { fail('No timed speech was detected.'); return; }
+          setCues(generated);
+          setSelected(generated[0].id);
+          setRecognizing(false);
+          setRecognitionProgress(`Created ${generated.length} draft cues. Review the text and timing before exporting.`);
+          setStatus('Automatic captions are ready for review.');
+          worker.terminate();
+          workerRef.current = null;
+        }
+      };
+      worker.postMessage({ samples, language }, [samples.buffer]);
+    } catch (error) {
+      if (run !== recognitionRun.current) return;
+      setRecognizing(false);
+      setRecognitionProgress('');
+      setRecognitionError(`${error instanceof Error ? error.message : 'Unable to decode audio.'} Manual caption editing is still available.`);
+    }
   }
   function changeCue(id: number, patch: Partial<Cue>) {
     setCues(previous => previous.map(c => c.id === id ? { ...c, ...patch } : c));
@@ -217,7 +310,7 @@ export default function SubtitleStudio() {
         <div>
           <div className="mb-3 flex flex-wrap gap-2 text-xs font-medium uppercase tracking-[0.16em] text-cyan-300"><span>Interactive lab</span><span className="text-white/35">/</span><span className="text-white/55">Media engineering</span></div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Subtitle Studio</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Sync words to audio or video, preview their timing and export standard caption files. An independent, zero-cost experiment in browser-based media editing.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Sync words to audio or video, preview their timing and export standard caption files. Create automatic draft captions using local Whisper speech recognition, or edit manually. No paid API.</p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">Media stays on your device</span><span className="rounded-full border border-white/15 px-3 py-1.5 text-white/65">No API key</span><span className="rounded-full border border-white/15 px-3 py-1.5 text-white/65">Free to use</span></div>
       </header>
@@ -248,6 +341,16 @@ export default function SubtitleStudio() {
         </div>
         <div className="space-y-5">
           <div className={panel}>
+            <div className="mb-5 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.04] p-4">
+              <h2 className="text-sm text-cyan-200">Automatic caption draft · optional</h2>
+              <p className="mt-2 text-xs leading-5 text-white/60">Whisper tiny runs in your browser. The first run downloads public model/runtime files (about 46 MB in our desktop test), then recognizes speech locally. Use a short clip (max 3 min / 100 MB); desktop browsers recommended. Singing, busy music and accents may reduce accuracy. No media or caption text is sent to the model host.</p>
+              <label className="mt-3 block text-xs text-white/55">Spoken language <select aria-label="Spoken language" className={`${field} mt-1`} value={language} disabled={recognizing} onChange={e => setLanguage(e.target.value)}>{['english','german','spanish','french','italian','portuguese','turkish','azerbaijani','russian','arabic','chinese','japanese','korean','ukrainian','dutch','polish'].map(l => <option key={l} value={l}>{l[0].toUpperCase()+l.slice(1)}</option>)}</select></label>
+              <div className="mt-3 flex flex-wrap gap-2"><button className={primary} disabled={!source || !validDuration || recognizing} onClick={recognizeSpeech}>{recognizing ? 'Generating…' : 'Generate captions'}</button>{recognizing && <button className={secondary} onClick={() => cancelRecognition()}>Cancel</button>}</div>
+              {!source && <p className="mt-2 text-xs text-white/45">Open authorized media to try automatic recognition; the bundled sample is silent.</p>}
+              {recognitionProgress && <p role="status" className="mt-3 break-words text-xs leading-5 text-cyan-200">{recognitionProgress}</p>}
+              {recognitionError && <p role="alert" className="mt-3 break-words text-xs leading-5 text-rose-200">{recognitionError}</p>}
+              <a href="https://huggingface.co/Xenova/whisper-tiny" target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-white/50 underline hover:text-white">Model: Whisper tiny (Apache-2.0)</a>
+            </div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg">Caption editor</h2><p className="mt-1 text-xs text-white/50">Set timestamps in seconds, or use the current playhead.</p></div><button className={primary} onClick={addCue} disabled={!validDuration}>+ Add cue</button></div>
             <div className="max-h-[520px] min-w-0 space-y-3 overflow-y-auto pr-1">
               {cues.length === 0 && <div className="rounded-lg border border-dashed border-white/15 px-4 py-10 text-center text-sm text-white/50">No subtitles yet. Add a cue or paste text below.</div>}
@@ -270,9 +373,9 @@ export default function SubtitleStudio() {
         </div>
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <div className={panel}><h3 className="mb-2 text-sm text-cyan-200">01 / Local media</h3><p className="text-sm leading-6 text-white/55">Browser-native media playback keeps editing client-side, with no paid transcription endpoint or file storage.</p></div>
+        <div className={panel}><h3 className="mb-2 text-sm text-cyan-200">01 / Local media</h3><p className="text-sm leading-6 text-white/55">Browser-native playback and local Whisper inference keep media on the device, with no paid endpoint or remote file storage.</p></div>
         <div className={panel}><h3 className="mb-2 text-sm text-cyan-200">02 / Timing model</h3><p className="text-sm leading-6 text-white/55">Explicit start and end times drive the live preview, visual timeline and caption export from a single set of cues.</p></div>
-        <div className={panel}><h3 className="mb-2 text-sm text-cyan-200">03 / Scope</h3><p className="text-sm leading-6 text-white/55">This independent demo supports manual timing and even-spacing drafts. It does not automatically transcribe songs, isolate vocals, or render videos.</p></div>
+        <div className={panel}><h3 className="mb-2 text-sm text-cyan-200">03 / Scope</h3><p className="text-sm leading-6 text-white/55">Speech recognition produces editable draft captions; it is not specialized for sung lyrics. Manual timing and SRT/VTT export work without downloading the model. Vocal isolation and video rendering are not included.</p></div>
       </div>
     </main>
   );
