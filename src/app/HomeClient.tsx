@@ -123,6 +123,13 @@ export default function HomeClient() {
             </Link>
           ))}
         </div>
+        <div className="mt-6 mx-auto max-w-3xl rounded-xl border border-blue-400/30 bg-blue-500/5 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-widest font-semibold text-blue-300">{de ? "Bachelorarbeit · September 2026" : "Bachelor’s thesis · September 2026"}</p>
+            <h3 className="mt-1 font-semibold">Sumformer: Universal Approximation for Efficient Transformers</h3>
+          </div>
+          <a href="/research/sumformer-bachelor-thesis.pdf" target="_blank" rel="noopener" className="button">{de ? "PDF lesen" : "Read thesis (PDF)"} ↗</a>
+        </div>
       </section>
       <hr className="divider" />
       {/* Experience Section */}
