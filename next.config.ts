@@ -21,6 +21,19 @@ const nextConfig: NextConfig = {
       process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },
 
+  // The subtitle studio shares this project's free hosting; keep the main domain unchanged.
+  async rewrites() {
+    return {
+      beforeFiles: [{
+        source: "/",
+        has: [{ type: "host", value: "lyrics.aliguliyev.com" }],
+        destination: "/labs/lyrics",
+      }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async redirects() {
     return [{
       source: '/resume/Ali_Guliyev_Resume_July_2026.pdf',
